@@ -164,6 +164,9 @@ class OnyxGuardrail(CustomGuardrail):
 
         try:
             # Convert response to dict format for validation
+            # The payload sent to the guard server can be a plain dict, a dumped
+            # pydantic model or the raw LLM response, so keep it typed as Any.
+            payload: Any
             if isinstance(response, dict):
                 # TypedDict or plain dict
                 payload = response
