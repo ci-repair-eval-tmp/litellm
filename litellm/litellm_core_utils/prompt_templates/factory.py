@@ -4,7 +4,7 @@ import re
 import uuid
 import xml.etree.ElementTree as ET
 from enum import Enum
-from typing import Any, List, Literal, Optional, Tuple, Union, cast, overload
+from typing import Any, List, Optional, Tuple, Union, cast, overload
 
 from jinja2.sandbox import ImmutableSandboxedEnvironment
 
@@ -3008,7 +3008,7 @@ def get_assistant_message_block_or_continue_message(
 class BedrockConverseMessagesProcessor:
     @staticmethod
     def _maybe_add_cache_point(
-        content_list: List[BedrockContentBlock], 
+        content_list: List[BedrockContentBlock],
         message_block: Union[
             OpenAIMessageContentListBlock,
             ChatCompletionUserMessage,
@@ -3016,8 +3016,8 @@ class BedrockConverseMessagesProcessor:
             ChatCompletionAssistantMessage,
             ChatCompletionToolMessage,
             ChatCompletionThinkingBlock,
-        ], 
-        block_type: Literal["system", "content_block"] = "content_block"
+        ],
+        block_type: Literal["content_block"] = "content_block",
     ) -> None:
         """Helper to add cache point if present in message block"""
         _cache_point_block = (
