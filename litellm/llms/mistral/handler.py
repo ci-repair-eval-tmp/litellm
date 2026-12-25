@@ -38,9 +38,16 @@ def completion(
     provider_config = MistralConfig()
     
     # Get the API base and key from the config
-    api_base, api_key = provider_config._get_openai_compatible_provider_info(
-        api_base=api_base, api_key=api_key
+    # `_get_openai_compatible_provider_info` returns Optional values, but for
+    # Mistral the api base always resolves to a concrete URL (defaults to the
+    # public Mistral endpoint). Fall back to the incoming value so `api_base`
+    # keeps its `str` type.
+    resolved_api_base, api_key = (
+        provider_config._get_openai_compatible_provider_info(
+            api_base=api_base, api_key=api_key
+        )
     )
+    api_base = resolved_api_base or api_base
     
     # Use the base handler for the actual HTTP calls
     return base_llm_http_handler.completion(
