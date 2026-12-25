@@ -174,23 +174,23 @@ class MistralConfig(OpenAIGPTConfig):
 
     def _get_openai_compatible_provider_info(
         self, api_base: Optional[str], api_key: Optional[str]
-    ) -> Tuple[Optional[str], Optional[str]]:
+    ) -> Tuple[str, Optional[str]]:
         # mistral is openai compatible, we just need to set this to custom_openai and have the api_base be https://api.mistral.ai
-        api_base = (
+        resolved_api_base = (
             api_base
             or get_secret_str("MISTRAL_AZURE_API_BASE")  # for Azure AI Mistral
             or "https://api.mistral.ai/v1"
-        )  # type: ignore
+        )
 
         # if api_base does not end with /v1 we add it
-        if api_base is not None and not api_base.endswith("/v1"):  # Mistral always needs a /v1 at the end
-            api_base = api_base + "/v1"
+        if not resolved_api_base.endswith("/v1"):  # Mistral always needs a /v1 at the end
+            resolved_api_base = resolved_api_base + "/v1"
         dynamic_api_key = (
             api_key
             or get_secret_str("MISTRAL_AZURE_API_KEY")  # for Azure AI Mistral
             or get_secret_str("MISTRAL_API_KEY")
         )
-        return api_base, dynamic_api_key
+        return resolved_api_base, dynamic_api_key
 
     @overload
     def _transform_messages(
