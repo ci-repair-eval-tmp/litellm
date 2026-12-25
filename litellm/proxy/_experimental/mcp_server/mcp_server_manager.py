@@ -815,10 +815,11 @@ class MCPServerManager:
         resource_metadata_url = params.get("resource_metadata")
 
         scope_value = params.get("scope")
-        scopes = [s for s in (scope_value.split() if scope_value else []) if s]
-        scopes = scopes or None
+        scopes: List[str] = [
+            s for s in (scope_value.split() if scope_value else []) if s
+        ]
 
-        return resource_metadata_url, scopes
+        return resource_metadata_url, scopes or None
 
     async def _fetch_oauth_metadata_from_resource(
         self, resource_metadata_url: str
