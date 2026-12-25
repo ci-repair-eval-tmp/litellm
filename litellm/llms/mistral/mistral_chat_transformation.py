@@ -253,6 +253,10 @@ Then provide a clear, concise answer based on your reasoning."""
                     reasoning_prompt = self._get_mistral_reasoning_system_prompt()
                     
                     # Handle both string and list content
+                    # NOTE: annotate explicitly - the branches below bind
+                    # either a str or a list of content blocks, and mypy
+                    # would otherwise infer `str` from the first branch.
+                    new_content: Union[str, List]
                     if isinstance(existing_content, str):
                         # String content - prepend reasoning prompt
                         new_content = f"{reasoning_prompt}\n\n{existing_content}"
