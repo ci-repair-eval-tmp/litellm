@@ -117,7 +117,7 @@ class VertexAIBatchPrediction(VertexLLM):
         )
         return vertex_batch_response
 
-    def create_vertex_url(
+    def create_vertex_url(  # type: ignore[override]
         self,
         vertex_location: str,
         vertex_project: str,
