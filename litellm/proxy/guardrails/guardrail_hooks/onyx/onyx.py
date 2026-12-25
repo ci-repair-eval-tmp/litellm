@@ -163,6 +163,7 @@ class OnyxGuardrail(CustomGuardrail):
         conversation_id = self._handle_conversation_id(data)
 
         try:
+            payload: Any
             # Convert response to dict format for validation
             if isinstance(response, dict):
                 # TypedDict or plain dict
