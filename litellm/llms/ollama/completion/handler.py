@@ -4,7 +4,6 @@ Ollama /chat/completion calls handled in llm_http_handler.py
 [TODO]: migrate embeddings to a base handler as well.
 """
 
-import asyncio
 from typing import Any, Dict, List
 
 import litellm
@@ -116,7 +115,7 @@ def ollama_embeddings(
     total_input_tokens = 0
     output_data = []
 
-    response =  litellm.module_level_client.post(url=url, json=data)
+    response = litellm.module_level_client.post(url=url, json=data)
 
     response_json = response.json()
 
