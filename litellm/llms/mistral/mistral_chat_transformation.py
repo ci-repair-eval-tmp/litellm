@@ -251,8 +251,9 @@ Then provide a clear, concise answer based on your reasoning."""
                 if msg.get("role") == "system":
                     existing_content = msg.get("content", "")
                     reasoning_prompt = self._get_mistral_reasoning_system_prompt()
-                    
+
                     # Handle both string and list content
+                    new_content: Union[str, List]
                     if isinstance(existing_content, str):
                         # String content - prepend reasoning prompt
                         new_content = f"{reasoning_prompt}\n\n{existing_content}"
