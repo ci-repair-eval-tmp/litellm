@@ -38,9 +38,11 @@ def completion(
     provider_config = MistralConfig()
     
     # Get the API base and key from the config
-    api_base, api_key = provider_config._get_openai_compatible_provider_info(
+    resolved_api_base, api_key = provider_config._get_openai_compatible_provider_info(
         api_base=api_base, api_key=api_key
     )
+    if resolved_api_base is not None:
+        api_base = resolved_api_base
     
     # Use the base handler for the actual HTTP calls
     return base_llm_http_handler.completion(
