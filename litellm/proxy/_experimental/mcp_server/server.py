@@ -287,19 +287,21 @@ if MCP_AVAILABLE:
         if mcp_servers is not None:
             # Convert to lowercase for case-insensitive comparison
             mcp_servers_lower = [s.lower() for s in mcp_servers]
-            allowed_mcp_servers = [
-                server_id
-                for server_id in allowed_mcp_servers
+            filtered_server_ids: List[str] = []
+            for server_id in allowed_mcp_servers:
+                server = global_mcp_server_manager.get_mcp_server_by_id(server_id)
+
+                candidate_aliases: List[Optional[str]] = [server_id]
+                if server is not None:
+                    candidate_aliases.append(server.alias)
+                    candidate_aliases.append(server.server_name)
+
                 if any(
-                    server_alias.lower() in mcp_servers_lower
-                    for server_alias in [
-                        global_mcp_server_manager.get_mcp_server_by_id(server_id).alias,
-                        global_mcp_server_manager.get_mcp_server_by_id(server_id).server_name,
-                        server_id,
-                    ]
-                    if server_alias is not None
-                )
-            ]
+                    alias is not None and alias.lower() in mcp_servers_lower
+                    for alias in candidate_aliases
+                ):
+                    filtered_server_ids.append(server_id)
+            allowed_mcp_servers = filtered_server_ids
 
         # Get tools from each allowed server
         all_tools = []
