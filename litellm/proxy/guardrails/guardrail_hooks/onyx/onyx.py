@@ -164,6 +164,11 @@ class OnyxGuardrail(CustomGuardrail):
 
         try:
             # Convert response to dict format for validation
+            # NOTE: annotate as Any - `response` is a Union whose only dict-compatible
+            # member is the AnthropicMessagesResponse TypedDict, so mypy would otherwise
+            # infer `payload: AnthropicMessagesResponse` and reject the model_dump() dict
+            # and the non-dict fallback assignments below.
+            payload: Any
             if isinstance(response, dict):
                 # TypedDict or plain dict
                 payload = response
