@@ -121,6 +121,9 @@ class VertexAIBatchPrediction(VertexLLM):
         self,
         vertex_location: str,
         vertex_project: str,
+        model: Optional[str] = None,
+        stream: bool = False,
+        api_base: Optional[str] = None,
     ) -> str:
         """Return the base url for the vertex garden models"""
         #  POST https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/batchPredictionJobs
