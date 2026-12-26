@@ -19,6 +19,7 @@ def get_azure_ad_token_provider() -> Callable[[], str]:
         Callable that returns a temporary authentication token.
     """
     import azure.identity as identity
+    from azure.core.credentials import TokenCredential
     from azure.identity import (
         CertificateCredential,
         ClientSecretCredential,
@@ -32,6 +33,7 @@ def get_azure_ad_token_provider() -> Callable[[], str]:
     cred: Union[AzureCredentialType, str] = AzureCredentialType(
         os.environ.get("AZURE_CREDENTIAL", AzureCredentialType.ClientSecretCredential)
     )
+    credential: TokenCredential
     if cred == AzureCredentialType.ClientSecretCredential:
         credential = ClientSecretCredential(
             client_id=os.environ["AZURE_CLIENT_ID"],
