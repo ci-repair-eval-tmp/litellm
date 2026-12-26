@@ -508,26 +508,12 @@ class VertexGeminiConfig(VertexAIBaseConfig, BaseConfig):
                 if _tool_choice_value is not None:
                     optional_params["tool_choice"] = _tool_choice_value
             elif param == "parallel_tool_calls":
-                if value is False and not (
-                    drop_params or litellm.drop_params
-                ):  # if drop params is True, then we should just ignore this
-                    tools = non_default_params.get(
-                        "tools", non_default_params.get("functions")
-                    )
-                    num_function_declarations = (
-                        len(tools) if isinstance(tools, list) else 0
-                    )
-                    if num_function_declarations > 1:
-                        raise litellm.utils.UnsupportedParamsError(
-                            message=(
-                                "`parallel_tool_calls=False` is not supported when multiple tools are "
-                                "provided for Gemini. Specify a single tool, or set "
-                                "`parallel_tool_calls=True`. If you want to drop this param, set `litellm.drop_params = True` or pass in `(.., drop_params=True)` in the requst - https://docs.litellm.ai/docs/completion/drop_params"
-                            ),
-                            status_code=400,
-                        )
-                else:
-                    optional_params["parallel_tool_calls"] = value
+                optional_params = self._map_parallel_tool_calls_param(
+                    value=value,
+                    optional_params=optional_params,
+                    non_default_params=non_default_params,
+                    drop_params=drop_params,
+                )
             elif param == "seed":
                 optional_params["seed"] = value
             elif param == "reasoning_effort" and isinstance(value, str):
@@ -550,6 +536,35 @@ class VertexGeminiConfig(VertexAIBaseConfig, BaseConfig):
                 )
         if litellm.vertex_ai_safety_settings is not None:
             optional_params["safety_settings"] = litellm.vertex_ai_safety_settings
+        return optional_params
+
+    def _map_parallel_tool_calls_param(
+        self,
+        value: Any,
+        optional_params: Dict,
+        non_default_params: Dict,
+        drop_params: bool,
+    ) -> Dict:
+        if value is False and not (
+            drop_params or litellm.drop_params
+        ):  # if drop params is True, then we should just ignore this
+            tools = non_default_params.get(
+                "tools", non_default_params.get("functions")
+            )
+            num_function_declarations = (
+                len(tools) if isinstance(tools, list) else 0
+            )
+            if num_function_declarations > 1:
+                raise litellm.utils.UnsupportedParamsError(
+                    message=(
+                        "`parallel_tool_calls=False` is not supported when multiple tools are "
+                        "provided for Gemini. Specify a single tool, or set "
+                        "`parallel_tool_calls=True`. If you want to drop this param, set `litellm.drop_params = True` or pass in `(.., drop_params=True)` in the requst - https://docs.litellm.ai/docs/completion/drop_params"
+                    ),
+                    status_code=400,
+                )
+        else:
+            optional_params["parallel_tool_calls"] = value
         return optional_params
 
     def get_mapped_special_auth_params(self) -> dict:
