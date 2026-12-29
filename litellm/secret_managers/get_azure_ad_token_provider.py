@@ -32,6 +32,13 @@ def get_azure_ad_token_provider() -> Callable[[], str]:
     cred: Union[AzureCredentialType, str] = AzureCredentialType(
         os.environ.get("AZURE_CREDENTIAL", AzureCredentialType.ClientSecretCredential)
     )
+    # `credential` can be any of the supported azure-identity credential classes,
+    # so it needs an explicit union annotation. Without it mypy infers the type
+    # from the first branch (ClientSecretCredential) and rejects the
+    # ManagedIdentityCredential / CertificateCredential assignments below.
+    credential: Union[
+        ClientSecretCredential, ManagedIdentityCredential, CertificateCredential
+    ]
     if cred == AzureCredentialType.ClientSecretCredential:
         credential = ClientSecretCredential(
             client_id=os.environ["AZURE_CLIENT_ID"],
