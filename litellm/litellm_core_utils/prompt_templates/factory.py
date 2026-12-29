@@ -7,13 +7,29 @@ from enum import Enum
 from typing import Any, List, Literal, Optional, Tuple, Union, cast, overload
 
 from jinja2.sandbox import ImmutableSandboxedEnvironment
+from pydantic import BaseModel
 
 import litellm
 import litellm.types
 import litellm.types.llms
 from litellm import verbose_logger
 from litellm.llms.custom_httpx.http_handler import HTTPHandler, get_async_httpx_client
-from litellm.types.llms.anthropic import *
+from litellm.types.llms.anthropic import (
+    AnthopicMessagesAssistantMessageParam,
+    AnthropicContentParamSource,
+    AnthropicContentParamSourceFileId,
+    AnthropicContentParamSourceUrl,
+    AnthropicMessagesAssistantMessageValues,
+    AnthropicMessagesContainerUploadParam,
+    AnthropicMessagesDocumentParam,
+    AnthropicMessagesImageParam,
+    AnthropicMessagesTextParam,
+    AnthropicMessagesToolResultContent,
+    AnthropicMessagesToolResultParam,
+    AnthropicMessagesToolUseParam,
+    AnthropicMessagesUserMessageParam,
+    AnthropicMessagesUserMessageValues,
+)
 from litellm.types.llms.bedrock import MessageBlock as BedrockMessageBlock
 from litellm.types.llms.custom_http import httpxSpecialProvider
 from litellm.types.llms.ollama import OllamaVisionModelObject
@@ -21,6 +37,7 @@ from litellm.types.llms.openai import (
     AllMessageValues,
     ChatCompletionAssistantMessage,
     ChatCompletionAssistantToolCall,
+    ChatCompletionCachedContent,
     ChatCompletionFileObject,
     ChatCompletionFunctionMessage,
     ChatCompletionImageObject,
@@ -3008,7 +3025,7 @@ def get_assistant_message_block_or_continue_message(
 class BedrockConverseMessagesProcessor:
     @staticmethod
     def _maybe_add_cache_point(
-        content_list: List[BedrockContentBlock], 
+        content_list: List[BedrockContentBlock],
         message_block: Union[
             OpenAIMessageContentListBlock,
             ChatCompletionUserMessage,
@@ -3016,15 +3033,17 @@ class BedrockConverseMessagesProcessor:
             ChatCompletionAssistantMessage,
             ChatCompletionToolMessage,
             ChatCompletionThinkingBlock,
-        ], 
-        block_type: Literal["system", "content_block"] = "content_block"
+        ],
     ) -> None:
-        """Helper to add cache point if present in message block"""
-        _cache_point_block = (
-            litellm.AmazonConverseConfig()._get_cache_point_block(
-                message_block=message_block,
-                block_type=block_type,
-            )
+        """Append a cache point to `content_list` if `message_block` has one.
+
+        Only content-block cache points belong in a Bedrock conversation
+        `content` list; system-prompt cache points are created by
+        `AmazonConverseConfig._transform_system_message`, which appends them to
+        a list of `SystemContentBlock`s.
+        """
+        _cache_point_block = litellm.AmazonConverseConfig()._get_cache_point_block(
+            message_block=message_block, block_type="content_block"
         )
         if _cache_point_block is not None:
             content_list.append(_cache_point_block)
