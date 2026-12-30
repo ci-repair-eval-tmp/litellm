@@ -4,7 +4,7 @@ import re
 import uuid
 import xml.etree.ElementTree as ET
 from enum import Enum
-from typing import Any, List, Literal, Optional, Tuple, Union, cast, overload
+from typing import Any, List, Optional, Tuple, Union, cast, overload
 
 from jinja2.sandbox import ImmutableSandboxedEnvironment
 
@@ -3016,14 +3016,13 @@ class BedrockConverseMessagesProcessor:
             ChatCompletionAssistantMessage,
             ChatCompletionToolMessage,
             ChatCompletionThinkingBlock,
-        ], 
-        block_type: Literal["system", "content_block"] = "content_block"
+        ],
     ) -> None:
         """Helper to add cache point if present in message block"""
         _cache_point_block = (
             litellm.AmazonConverseConfig()._get_cache_point_block(
                 message_block=message_block,
-                block_type=block_type,
+                block_type="content_block",
             )
         )
         if _cache_point_block is not None:
