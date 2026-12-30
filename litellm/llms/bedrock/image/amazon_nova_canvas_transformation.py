@@ -1,5 +1,5 @@
 import types
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, cast
 
 from openai.types.image import Image
 
@@ -132,14 +132,9 @@ class AmazonNovaCanvasConfig:
                 "inpaintingParams", {}
             )
             inpainting_params = {"text": text, **inpainting_params}
-            try:
-                inpainting_params_typed = AmazonNovaCanvasInpaintingParams(
-                    **inpainting_params
-                )
-            except Exception as e:
-                raise ValueError(
-                    f"Error transforming inpainting params: {e}. Got params: {inpainting_params}, Expected params: {AmazonNovaCanvasInpaintingParams.__annotations__}"
-                )
+            inpainting_params_typed = cast(
+                AmazonNovaCanvasInpaintingParams, inpainting_params
+            )
 
             try:
                 image_generation_config_typed = AmazonNovaCanvasImageGenerationConfig(
