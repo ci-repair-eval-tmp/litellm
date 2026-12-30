@@ -4,9 +4,10 @@ import re
 import uuid
 import xml.etree.ElementTree as ET
 from enum import Enum
-from typing import Any, List, Literal, Optional, Tuple, Union, cast, overload
+from typing import Any, List, Optional, Tuple, Union, cast, overload
 
 from jinja2.sandbox import ImmutableSandboxedEnvironment
+from typing_extensions import Literal
 
 import litellm
 import litellm.types
@@ -3027,7 +3028,7 @@ class BedrockConverseMessagesProcessor:
             )
         )
         if _cache_point_block is not None:
-            content_list.append(_cache_point_block)
+            content_list.append(cast(BedrockContentBlock, _cache_point_block))
 
     @staticmethod
     def _initial_message_setup(
