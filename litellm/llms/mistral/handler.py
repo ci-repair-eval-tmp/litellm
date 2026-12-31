@@ -15,7 +15,7 @@ base_llm_http_handler = BaseLLMHTTPHandler()
 def completion(
     model: str,
     messages: list,
-    api_base: str,
+    api_base: Optional[str],
     custom_llm_provider: str,
     model_response: ModelResponse,
     encoding,
@@ -41,6 +41,8 @@ def completion(
     api_base, api_key = provider_config._get_openai_compatible_provider_info(
         api_base=api_base, api_key=api_key
     )
+    if api_base is None:
+        raise ValueError("api_base is required for Mistral")
     
     # Use the base handler for the actual HTTP calls
     return base_llm_http_handler.completion(
