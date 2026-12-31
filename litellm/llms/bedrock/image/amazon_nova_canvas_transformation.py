@@ -1,5 +1,5 @@
 import types
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, cast
 
 from openai.types.image import Image
 
@@ -134,7 +134,7 @@ class AmazonNovaCanvasConfig:
             inpainting_params = {"text": text, **inpainting_params}
             try:
                 inpainting_params_typed = AmazonNovaCanvasInpaintingParams(
-                    **inpainting_params
+                    **cast(AmazonNovaCanvasInpaintingParams, inpainting_params)
                 )
             except Exception as e:
                 raise ValueError(
