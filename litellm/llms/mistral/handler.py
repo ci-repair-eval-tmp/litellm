@@ -4,7 +4,7 @@ Mistral chat completion handler
 For handling Mistral chat completions using the newer llm_http_handler pattern.
 """
 
-from typing import Optional
+from typing import Optional, cast
 from litellm.llms.custom_httpx.llm_http_handler import BaseLLMHTTPHandler
 from litellm.llms.mistral.mistral_chat_transformation import MistralConfig
 from litellm.types.utils import ModelResponse
@@ -38,15 +38,17 @@ def completion(
     provider_config = MistralConfig()
     
     # Get the API base and key from the config
-    api_base, api_key = provider_config._get_openai_compatible_provider_info(
-        api_base=api_base, api_key=api_key
+    dynamic_api_base, dynamic_api_key = (
+        provider_config._get_openai_compatible_provider_info(
+            api_base=api_base, api_key=api_key
+        )
     )
     
     # Use the base handler for the actual HTTP calls
     return base_llm_http_handler.completion(
         model=model,
         messages=messages,
-        api_base=api_base,
+        api_base=cast(str, dynamic_api_base),
         custom_llm_provider=custom_llm_provider,
         model_response=model_response,
         encoding=encoding,
@@ -57,7 +59,7 @@ def completion(
         acompletion=acompletion,
         stream=stream,
         fake_stream=fake_stream,
-        api_key=api_key,
+        api_key=dynamic_api_key,
         headers=headers,
         client=client,
         provider_config=provider_config,  # Pass the Mistral config for transformations
