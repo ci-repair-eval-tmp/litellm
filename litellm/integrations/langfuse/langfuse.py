@@ -695,6 +695,8 @@ class LangFuseLogger:
             for key in list(
                 filter(lambda k: k.startswith("generation_"), clean_metadata.keys())
             ):
+                stripped = key.replace("generation_", "")
+                # don't silently overwrite an explicit field that was already set
                 if stripped not in generation_params:
                     generation_params[stripped] = clean_metadata[key]
 
